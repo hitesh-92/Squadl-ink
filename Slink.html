@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Common Day</title>
+<style>
+:root{
+--bg:#faf9f7;--surface:#fff;--text:#1c1917;--muted:#6b645d;--line:#e4e0da;
+--accent:#0f766e;--on-accent:#fff;--hi-text:var(--text);--danger:#b42318;--r:14px
+}
+@media (prefers-color-scheme:dark){
+:root{--bg:#131211;--surface:#1c1b19;--text:#f4f2ef;--muted:#a39d95;--line:#2e2c29;
+--accent:#2dd4bf;--on-accent:#06201c;--hi-text:var(--on-accent);--danger:#f97066}
+}
+{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:1.65rem;line-height:1.2;margin:10px 0 6px;letter-spacing:-.02em}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:26px 0 8px;font-weight:600}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.9rem}
+.err{color:var(--danger);min-height:1.4em;font-size:.9rem;margin:6px 0}
+button,input{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;
+border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.block{width:100%}
+.btn.small{min-height:40px;padding:0 14px;font-size:.9rem}
+.btn[disabled]{opacity:.4;cursor:default}
+.link{background:none;border:0;padding:6px 0;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:.9rem}
+a.link{display:inline-block}
+:is(.btn,.day,.row,.link,input):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text]{width:100%;min-height:48px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.stack>+*{margin-top:12px}
+.pair{display:flex;gap:8px}.pair input{flex:1}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.on .dot{background:#22c55e}
+
+.name-in{text-align:center;font-size:2rem;letter-spacing:.3em;text-transform:uppercase;min-height:64px;padding-left:.3em}
+
+.nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.nav strong{font-size:1.05rem}
+.nav .btn{width:44px;min-height:44px;padding:0;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.72rem;color:var(--muted);padding:4px 0}
+.day{position:relative;aspect-ratio:1;min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0;
+background:color-mix(in srgb,var(--accent) var(--p,0%),var(--surface));
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.day small{font-size:.62rem;font-weight:500;line-height:1;opacity:.85}
+.day.hi{color:var(--hi-text)}
+.day.all{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.day.me{box-shadow:inset 0 0 0 2.5px var(--text)}
+.day.me::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.day.today span{text-decoration:underline;text-underline-offset:3px}
+.day:disabled{opacity:.3;cursor:default;background:var(--surface)}
+.pad{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.day{transition:background-color .12s}}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;
+padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;margin-bottom:8px}
+.row b{display:block}
+.row small{color:var(--muted)}
+.badge{font-size:.75rem;font-weight:700;background:var(--accent);color:var(--on-accent);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-weight:600;font-size:.9rem;letter-spacing:.04em}
+.chip.you{border-color:var(--text)}
+footer{margin-top:28px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);
+padding:10px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px">Common Day needs JavaScript.</p></noscript>
+
+<script type="module">
+/* ---------- config & helpers ---------- */
+const APP_ID = 'common-day-v1';
+const DAY = 864e5;
+const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
+const app = document.getElementById('app');
+
+const LS = {
+get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+
+// Days are integers (days since 1970-01-01, UTC-based) so DST never matters.
+const dayNum = (y, m, d) => Math.floor(Date.UTC(y, m, d) / DAY);
+const today = () => { const n = new Date(); return dayNum(n.getFullYear(), n.getMonth(), n.getDate()) };
+const maxDay = () => { const n = new Date(); return dayNum(n.getFullYear() + 2, n.getMonth(), n.getDate()) }; // 2 years ahead
+const ymd = n => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth() } };
+const fmt = (n, o) => new Date(n * DAY).toLocaleDateString(undefined, { timeZone: 'UTC', ...o });
+const fmtShort = n => fmt(n, { weekday: 'short', day: 'numeric', month: 'short', year: n > today() + 330 ? 'numeric' : undefined });
+const fmtLong = n => fmt(n, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+const newCode = () => { let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(16))) s += B32[x & 31]; return s };
+const normCode = s => String(s || '').toLowerCase().replace(/[^a-z2-7]/g, '');
+const newId = () => { let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(10))) s += B32[x & 31]; return s };
+async function roomId(code) {
+const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cd-room:' + code));
+return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+let toastT;
+function toast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg; t.classList.add('show');
+clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- state ---------- */
+let ctx = null; // the open room
+
+function remember(code, title) {
+const list = LS.get('cd:rooms', []).filter(r => r.code !== code);
+list.unshift({ code, title, ts: Date.now() });
+LS.set('cd:rooms', list.slice(0, 10));
+}
+const persist = () => LS.set('cd:state:' + ctx.rid, { recs: ctx.recs });
+
+function clean(r) {
+if (!r || typeof r.id !== 'string' || !/^[a-z2-7]{6,16}$`/.test(r.id)) return null;
+const n = String(r.n || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+if (n.length !== 3) return null;
+const t = Number(r.t); if (!Number.isFinite(t)) return null;
+const lo = today(), hi = maxDay();
+const d = [...new Set((Array.isArray(r.d) ? r.d : []).slice(0, 800).map(Number)
+.filter(x => Number.isInteger(x) && x >= lo && x <= hi))].sort((a, b) => a - b);
+return { id: r.id, n, d, t: Math.min(t, Date.now() + DAY) };
+}
+function prune() { for (const id in ctx.recs) { const r = clean(ctx.recs[id]); r ? ctx.recs[id] = r : delete ctx.recs[id] } }
+function merge(c, list) {
+if (ctx !== c || !Array.isArray(list)) return;
+let changed = false;
+for (const raw of list.slice(0, 100)) {
+const r = clean(raw); if (!r) continue;
+const cur = c.recs[r.id];
+if (!cur && Object.keys(c.recs).length >= 100) continue;
+if (!cur || r.t > cur.t) { c.recs[r.id] = r; changed = true }
+}
+if (changed) { persist(); render() }
+}
+const mine = () => ctx.recs[ctx.me.id];
+function commit() {
+const r = mine(); r.t = Math.max(Date.now(), r.t + 1);
+persist(); ctx.send && ctx.send([r]); render();
+}
+function setDay(day, on) {
+const r = mine(), s = new Set(r.d);
+if (s.has(day) === on) return false;
+on ? s.add(day) : s.delete(day);
+r.d = [...s].sort((a, b) => a - b);
+return true;
+}
+
+/* ---------- networking (Trystero over public relays) ---------- */
+async function connect() {
+const c = ctx;
+try {
+const { joinRoom } = await import('https://esm.run/trystero');
+if (ctx !== c) return;
+const room = joinRoom({ appId: APP_ID, password: 'cd-pw:' + c.code }, c.rid);
+const [send, get] = room.makeAction('rec');
+const all = () => Object.values(c.recs);
+c.room = room; c.send = send;
+room.onPeerJoin(id => { c.peers.add(id); send(all(), id); if (ctx === c) render() });
+room.onPeerLeave(id => { c.peers.delete(id); if (ctx === c) render() });
+get(data => merge(c, data));
+c.timer = setInterval(() => c.peers.size && send(all()), 30000);
+c.status = 'on';
+} catch (e) { c.status = 'offline' }
+if (ctx === c) render();
+}
+function closeRoom() {
+if (!ctx) return;
+clearInterval(ctx.timer);
+try { ctx.room && ctx.room.leave() } catch {}
+ctx = null;
+}
+
+/* ---------- routing ---------- */
+function route() {
+const p = new URLSearchParams(location.hash.slice(1));
+const code = normCode(p.get('r'));
+if (code.length === 16) openRoom(code, (p.get('t') || '').slice(0, 40));
+else { closeRoom(); renderHome() }
+}
+async function openRoom(code, title) {
+closeRoom();
+if (!(crypto && crypto.subtle)) {
+app.innerHTML = '<h1>HTTPS needed</h1><p class="muted">Please open this page over https:// (or localhost) so rooms can be kept private.</p>';
+return;
+}
+const rid = await roomId(code);
+if (new URLSearchParams(location.hash.slice(1)).get('r') === null) return;
+const saved = LS.get('cd:state:' + rid, {});
+const me = LS.get('cd:me:' + rid, null);
+const n = new Date();
+ctx = { code, title, rid, recs: saved.recs || {}, me, peers: new Set(), status: 'idle',
+view: { y: n.getFullYear(), m: n.getMonth() } };
+remember(code, title); prune();
+connect(); // connect straight away so existing names arrive while the newcomer is choosing theirs
+if (!me) return renderName(false);
+persist(); render();
+}
+
+/* ---------- views ---------- */
+function renderHome() {
+const rooms = LS.get('cd:rooms', []);
+app.innerHTML = &lt;h1&gt;Find a day that works for everyone&lt;/h1&gt; &lt;p class="muted"&gt;Start a room, send the link, and everyone taps the days they're free. No sign-up, no server – it syncs between your devices.&lt;/p&gt; &lt;form id="create" class="stack" style="margin-top:20px"&gt; &lt;input type="text" id="title" maxlength="40" placeholder="What's it for? (optional)" aria-label="What's it for? (optional)" autocomplete="off"&gt; &lt;button class="btn primary block"&gt;Start a room&lt;/button&gt; &lt;/form&gt; &lt;h2&gt;Got an invite?&lt;/h2&gt; &lt;form id="join" class="pair"&gt; &lt;input type="text" id="code" placeholder="Paste the link or code" aria-label="Invite link or code" autocomplete="off" spellcheck="false"&gt; &lt;button class="btn"&gt;Join&lt;/button&gt; &lt;/form&gt; &lt;p class="err" id="joinErr" role="alert"&gt;&lt;/p&gt;${rooms.length ? <h2&gt;Your rooms&lt;/h2&gt;${rooms.map(r => &lt;button class="row" data-open="${esc(r.code)}" data-t="{esc(r.title || 'Untitled room')}</b><small>…latex
+{esc(r.code.slice(-4))}&lt;/small&gt;&lt;/span&gt;&lt;span aria-hidden="true"&gt;›&lt;/span&gt; &lt;/button>`).join('')}` : ''}`; } function renderName(changing) { const cur = changing ? mine().n : ''; app.innerHTML = ` &lt;h1&gt;
+
+{changing ? 'Change your name' : 'Pick your name'}</h1>
+<p class="muted">3 letters or numbers. Everyone in the room will see it.</p>
+<form id="nameForm" class="stack" style="margin-top:18px">
+<input type="text" id="nameIn" class="name-in" maxlength="3" value="{changing ? 'Save' : 'Continue'}</button>
+${changing ? '&lt;button type="button" class="link" data-act="back"&gt;Cancel&lt;/button&gt;' : ''} &lt;/form>;
+const el = document.getElementById('nameIn'); el.focus(); el.select();
+}
+
+function render() {
+if (!ctx || !ctx.me || !mine()) return;
+const af = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f;
+const { recs, me, view, peers } = ctx;
+const list = Object.values(recs).sort((a, b) => a.n.localeCompare(b.n) || a.id.localeCompare(b.id));
+// If two people ended up with the same name (e.g. both chose it while offline), tell them apart.
+const tally = {}, seen = {}, lab = {};
+for (const r of list) tally[r.n] = (tally[r.n] || 0) + 1;
+for (const r of list) lab[r.id] = tally[r.n] > 1 ? ``${r.n}·${seen[r.n] = (seen[r.n] || 0) + 1} : r.n;
+const total = list.length, t0 = today(), tMax = maxDay();
+const count = new Map();
+for (const r of list) for (const d of r.d) count.set(d, (count.get(d) || 0) + 1);
+const my = new Set(mine().d);
+
+const first = dayNum(view.y, view.m, 1);
+const dim = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
+const lead = (new Date(Date.UTC(view.y, view.m, 1)).getUTCDay() + 6) % 7; // Monday first
+const cur = ymd(t0), lim = ymd(tMax);
+const atMin = view.y === cur.y && view.m === cur.m, atMax = view.y === lim.y && view.m === lim.m;
+let cells = '<span class="pad"></span>'.repeat(lead);
+for (let d = 1; d <= dim; d++) {
+const n = first + d - 1, off = n < t0 || n > tMax, c = count.get(n) || 0;
+const p = c ? Math.round(15 + 55 * c / total) : 0;
+const cls = ['day', my.has(n) && 'me', total > 1 && c === total && 'all', p >= 50 && 'hi', n === t0 && 'today'].filter(Boolean).join(' ');
+cells += <button class="${cls}" style="--p:{n}" data-f="d{off ? 'disabled' : ''}
+aria-pressed="{fmtLong(n)}, {total} free{d}</span>latex
+{c ? `<small&gt;
+
+{c}/${total}&lt;/small> : ''}</button>`;
+}
+
+const best = [...count.entries()].filter(([d]) => d >= t0 && d <= tMax)
+.sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 5);
+const bestHtml = best.length ? best.map(([d, c]) => {
+const missing = list.filter(r => !r.d.includes(d)).map(r => lab[r.id]);
+const every = total > 1 && c === total;
+return <button class="row" data-jump="${d}" data-f="j{fmtShort(d)}</b>
+<small>latex
+{every ? 'Everyone is free' : `
+
+{c} of {missing.slice(0, 4).join(', ')}latex
+{missing.length &gt; 4 ? ' +' + (missing.length - 4) : ''}`}&lt;/small&gt;&lt;/span&gt; 
+
+{every ? '<span class="badge">All free</span>' : ''}</button>; }).join('') :<p class="muted">${total &lt; 2 ? 'Send the invite link, then tap the days you\'re free.' : 'No days picked yet. Tap the days you\'re free above.'}&lt;/p>;
+
+const online = peers.size;
+const [sc, st] = ctx.status === 'offline' ? ['', 'Offline · saved on this device']
+: online ? ['on', ``${online + 1} online`] : ['', 'Just you · saved on this device'];
+const monthName = fmt(first, { month: 'long', year: 'numeric' });
+
+app.innerHTML = &lt;div class="top"&gt;&lt;a class="link" href="#" data-f="home"&gt;← Rooms&lt;/a&gt;&lt;span class="pill ${sc}"><i class="dot"></i>${st}&lt;/span&gt;&lt;/div&gt; &lt;h1&gt;${esc(ctx.title || 'Pick your free days')}</h1>
+<button class="btn primary block" data-act="share" data-f="share">Invite people</button>
+<div class="nav">
+<button class="btn" data-nav="-1" data-f="prev" aria-label="Previous month" ${atMin ? 'disabled' : ''}&gt;‹&lt;/button&gt; &lt;strong&gt;${monthName}</strong>
+<button class="btn" data-nav="1" data-f="next" aria-label="Next month" ${atMax ? 'disabled' : ''}&gt;›&lt;/button&gt; &lt;/div&gt; &lt;div class="grid" id="grid" role="group" aria-label="Tap the days you are free"&gt; ${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x => <div class="dow" aria-hidden="true"&gt;${x}</div>).join('')}${cells}
+</div>
+<div class="legend"><span><i style="background:var(--surface)"></i>No one</span>
+<span><i style="background:color-mix(in srgb,var(--accent) 45%,var(--surface))"></i>Some</span>
+<span><i style="background:var(--accent)"></i>Everyone</span>
+<span><i style="box-shadow:inset 0 0 0 2px var(--text)"></i>You're free</span></div>
+<h2>Best days</h2>${bestHtml} &lt;h2&gt;In this room&lt;/h2&gt; &lt;div class="chips"&gt;${list.map(r => <span class="chip${r.id === me.id ? 'you' : ''}">{r.id === me.id ? ' (you)' : ''}</span>).join('')}&lt;/div&gt; &lt;button class="link" data-act="rename" data-f="rename"&gt;Change my name&lt;/button&gt; &lt;footer class="muted"&gt;Anyone with the invite link can join and see this room. Choices are stored only on people's devices. Calendar shows the next 2 years.&lt;/footer>;
+if (af) { const el = app.querySelector([data-f="${af}"]`); if (el && !el.disabled) el.focus({ preventScroll: true }) }
+}
+
+/* ---------- events ---------- /
+let painting = null; // mouse drag-to-paint: true = adding, false = removing
+function parseJoin(v) {
+v = v.trim();
+let m = v.match(/[#&?]r=([a-z2-7-]+)/i), t = '';
+const tm = v.match(/[#&?]t=([^&])/); if (tm) { try { t = decodeURIComponent(tm[1]) } catch {} }
+const code = normCode(m ? m[1] : v);
+return code.length === 16 ? { code, title: t.slice(0, 40) } : null;
+}
+const go = (code, title) => { location.hash = 'r=' + code + (title ? '&t=' + encodeURIComponent(title) : '') };
+
+app.addEventListener('submit', e => {
+e.preventDefault();
+if (e.target.id === 'create') go(newCode(), document.getElementById('title').value.trim());
+if (e.target.id === 'join') {
+const j = parseJoin(document.getElementById('code').value);
+j ? go(j.code, j.title) : document.getElementById('joinErr').textContent = "That doesn't look like an invite. Paste the full link or the 16-character code.";
+}
+if (e.target.id === 'nameForm') {
+const n = document.getElementById('nameIn').value.toUpperCase().trim();
+const err = document.getElementById('nameErr');
+if (!/^[A-Z0-9]{3}$/.test(n)) { err.textContent = 'Use exactly 3 letters or numbers.'; return } const myId = ctx.me ? ctx.me.id : newId(); if (Object.values(ctx.recs).some(r =&gt; r.n === n && r.id !== myId)) { err.textContent =Someone here is already ${n}. Try another.; return }
+ctx.me = { id: myId }; LS.set('cd:me:' + ctx.rid, ctx.me);
+if (!ctx.recs[myId]) ctx.recs[myId] = { id: myId, n, d: [], t: 0 };
+ctx.recs[myId].n = n;
+commit();
+}
+});
+
+app.addEventListener('click', e => {
+const t = e.target.closest('button,a'); if (!t || !app.contains(t)) return;
+if (t.dataset.open !== undefined) return go(t.dataset.open, t.dataset.t);
+if (t.getAttribute('href') === '#') { e.preventDefault(); history.pushState('', '', location.pathname + location.search); return route() }
+if (!ctx || !ctx.me) return;
+if (t.dataset.day) { if (setDay(+t.dataset.day, !new Set(mine().d).has(+t.dataset.day))) commit(); return }
+if (t.dataset.nav) { const d = new Date(Date.UTC(ctx.view.y, ctx.view.m + +t.dataset.nav, 1)); ctx.view = { y: d.getUTCFullYear(), m: d.getUTCMonth() }; return render() }
+if (t.dataset.jump) { ctx.view = ymd(+t.dataset.jump); return render() }
+if (t.dataset.act === 'share') return share();
+if (t.dataset.act === 'rename') return renderName(true);
+if (t.dataset.act === 'back') return render();
+});
+
+// Mouse only: press and drag across days to paint several at once. Touch uses simple taps.
+app.addEventListener('pointerdown', e => {
+if (e.pointerType !== 'mouse' || e.button !== 0) return;
+const b = e.target.closest('.day'); if (!b || b.disabled || !ctx || !ctx.me) return;
+e.preventDefault();
+painting = !new Set(mine().d).has(+b.dataset.day);
+if (setDay(+b.dataset.day, painting)) commit();
+});
+app.addEventListener('pointerover', e => {
+if (painting === null) return;
+const b = e.target.closest('.day'); if (!b || b.disabled) return;
+if (setDay(+b.dataset.day, painting)) commit();
+});
+addEventListener('pointerup', () => { painting = null });
+addEventListener('pointercancel', () => { painting = null });
+
+async function share() {
+const url = location.href;
+const text = Tap the days you're free${ctx.title ? ' for ' + ctx.title : ''}:`;
+try { if (navigator.share) { await navigator.share({ title: ctx.title || 'Common Day', text, url }); return } }
+catch (e) { if (e && e.name === 'AbortError') return }
+try { await navigator.clipboard.writeText(url); toast('Invite link copied') }
+catch { prompt('Copy this invite link:', url) }
+}
+
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
